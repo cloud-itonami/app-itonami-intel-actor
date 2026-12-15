@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-intel-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.intelactormurakumo.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-intel-actor")
+  (:iri-base "https://itonami.cloud/ns/intel-actor-murakumo#")
+
+  (class :intel-actor-murakumo/MurakumoCell
+    (:extends [:kotoba/Resource])
+    (:implements [:intel-actor-murakumo/DomainGovernedArtifact])
+    (:primary-key :intel-actor-murakumo/cellId)
+    (:required [:intel-actor-murakumo/cellId :intel-actor-murakumo/legacyCellRef :intel-actor-murakumo/phase :intel-actor-murakumo/murakumoNode :intel-actor-murakumo/collectionCount :intel-actor-murakumo/requiredGateCount :intel-actor-murakumo/isActive :intel-actor-murakumo/invocationId :intel-actor-murakumo/effectId])
+    (:invariant "forall effect in plannedEffects(invocation) => forall gate in requiredGates(cell) => isSatisfied(gate) == true")
+    (:meaning "Enforces that no put-record effect is emitted unless every required attestation gate for the cell is satisfied."))
+
+  (class :intel-actor-murakumo/AttestationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:intel-actor-murakumo/DomainGovernedArtifact])
+    (:primary-key :intel-actor-murakumo/gateId)
+    (:required [:intel-actor-murakumo/gateId :intel-actor-murakumo/gateKey :intel-actor-murakumo/gateDescription :intel-actor-murakumo/isSatisfied :intel-actor-murakumo/satisfiedAt :intel-actor-murakumo/satisfactionSource :intel-actor-murakumo/cellId])
+    (:invariant "forall invocation => (exists missingGate in requiredGates(cell) => isSatisfied(missingGate) == false) => isDenied(invocation) == true")
+    (:meaning "Ensures the planner refuses to emit any effect until every required attestation gate is present and satisfied."))
+
+  (class :intel-actor-murakumo/PutRecordEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:intel-actor-murakumo/DomainGovernedArtifact])
+    (:primary-key :intel-actor-murakumo/effectId)
+    (:required [:intel-actor-murakumo/effectId :intel-actor-murakumo/collectionName :intel-actor-murakumo/recordPayload :intel-actor-murakumo/isEmitted :intel-actor-murakumo/emittedAt :intel-actor-murakumo/refusalReason :intel-actor-murakumo/invocationId])
+    (:invariant "forall cell in hostedCells(node) => currentCellCount(node) <= cellCapacity(node)")
+    (:meaning "Prevents assignment of cells to nodes that have reached their declared capacity."))
+
+  (class :intel-actor-murakumo/CellInvocation
+    (:extends [:kotoba/Resource])
+    (:implements [:intel-actor-murakumo/DomainGovernedArtifact])
+    (:primary-key :intel-actor-murakumo/invocationId)
+    (:required [:intel-actor-murakumo/invocationId :intel-actor-murakumo/invokedAt :intel-actor-murakumo/attestationMap :intel-actor-murakumo/missingGateCount :intel-actor-murakumo/isDenied :intel-actor-murakumo/effectCount])
+    (:invariant "forall effect in plannedEffects(invocation) => isEmitted(effect) => originatingInvocation(effect) == invocation")
+    (:meaning "Guarantees that emitted effects carry consistent cell and invocation context stamps."))
+
+  (class :intel-actor-murakumo/MurakumoNode
+    (:extends [:kotoba/Resource])
+    (:implements [:intel-actor-murakumo/DomainGovernedArtifact])
+    (:primary-key :intel-actor-murakumo/nodeId)
+    (:required [:intel-actor-murakumo/nodeId :intel-actor-murakumo/nodeLabel :intel-actor-murakumo/didContext :intel-actor-murakumo/cellCapacity :intel-actor-murakumo/currentCellCount :intel-actor-murakumo/isOperational :intel-actor-murakumo/lastHeartbeatAt :intel-actor-murakumo/cellId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A node in the Murakumo mesh that hosts and executes cells, identified by the actor's DID context."))
+
+  (relation :intel-actor-murakumo/cellAssignedToNode
+    (:from :intel-actor-murakumo/MurakumoCell)
+    (:to :intel-actor-murakumo/MurakumoNode)
+    (:foreign-key :intel-actor-murakumo/cellId))
+
+  (relation :intel-actor-murakumo/cellRequiresGate
+    (:from :intel-actor-murakumo/MurakumoCell)
+    (:to :intel-actor-murakumo/AttestationGate)
+    (:foreign-key :intel-actor-murakumo/cellId))
+
+  (relation :intel-actor-murakumo/invocationTargetsCell
+    (:from :intel-actor-murakumo/CellInvocation)
+    (:to :intel-actor-murakumo/MurakumoCell)
+    (:foreign-key :intel-actor-murakumo/invocationId))
+
+  (relation :intel-actor-murakumo/invocationProducesEffect
+    (:from :intel-actor-murakumo/CellInvocation)
+    (:to :intel-actor-murakumo/PutRecordEffect)
+    (:foreign-key :intel-actor-murakumo/invocationId))
+
+  (relation :intel-actor-murakumo/effectTargetsCollection
+    (:from :intel-actor-murakumo/PutRecordEffect)
+    (:to :intel-actor-murakumo/MurakumoCell)
+    (:foreign-key :intel-actor-murakumo/effectId))
+
+  (action :intel-actor-murakumo/evaluate-cell-gates
+    (:target :intel-actor-murakumo/MurakumoCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-evaluates all required attestation gates for a cell against the current attestation map, updating isSatisfied and satisfiedAt on linked gates."))
+
+  (action :intel-actor-murakumo/deny-invocation
+    (:target :intel-actor-murakumo/CellInvocation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted."))
+
+  (action :intel-actor-murakumo/emit-planned-effects
+    (:target :intel-actor-murakumo/PutRecordEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied."))
+
+  (action :intel-actor-murakumo/register-murakumo-node
+    (:target :intel-actor-murakumo/MurakumoNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment."))
+
+  (action :intel-actor-murakumo/reassign-cell-node
+    (:target :intel-actor-murakumo/MurakumoCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reassigns a cell from one Murakumo node to another, updating the murakumoNode property and node-to-cell link relationships."))
+
+)
