@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitPlannedEffects {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionName: {
-      displayName: 'CollectionName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,6 +22,12 @@ export namespace emitPlannedEffects {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    effectDigest: {
+      displayName: 'EffectDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     effectId: {
       displayName: 'EffectId';
@@ -33,6 +39,12 @@ export namespace emitPlannedEffects {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    emitted: {
+      displayName: 'Emitted';
+      multiplicity: false;
+      nullable: true;
       type: 'boolean';
     };
     emittedAt: {
@@ -56,25 +68,31 @@ export namespace emitPlannedEffects {
     invocationId: {
       displayName: 'InvocationId';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isEmitted: {
-      displayName: 'IsEmitted';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    recordPayload: {
-      displayName: 'RecordPayload';
-      multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    refusalReason: {
-      displayName: 'RefusalReason';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    recordKey: {
+      displayName: 'RecordKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetCollection: {
+      displayName: 'TargetCollection';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,16 +110,20 @@ export namespace emitPlannedEffects {
   };
 
   /**
-   * Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.
+   * Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.
    */
   export interface Params {
-    readonly collectionName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly effectDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly effectId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly emitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly emittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,13 +131,15 @@ export namespace emitPlannedEffects {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invocationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly invocationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEmitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordPayload: ActionParam.PrimitiveType<'string'>;
+    readonly recordKey: ActionParam.PrimitiveType<'string'>;
 
-    readonly refusalReason?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetCollection: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace emitPlannedEffects {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.
+     * Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitPlannedEffects.Params,
@@ -140,30 +164,33 @@ export namespace emitPlannedEffects {
 }
 
 /**
- * Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.
+ * Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} collectionName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [effectDigest]
  * @param {ActionParam.PrimitiveType<"string">} effectId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"boolean">} [emitted]
  * @param {ActionParam.PrimitiveType<"timestamp">} [emittedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [invocationId]
- * @param {ActionParam.PrimitiveType<"boolean">} isEmitted
- * @param {ActionParam.PrimitiveType<"string">} recordPayload
- * @param {ActionParam.PrimitiveType<"string">} [refusalReason]
+ * @param {ActionParam.PrimitiveType<"string">} invocationId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recordKey
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetCollection
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitPlannedEffects extends ActionDefinition<emitPlannedEffects.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitPlannedEffects';
-    description: 'Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.';
+    description: 'Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.';
     displayName: 'Emit Planned Effects';
     modifiedEntities: {
       PutRecordEffect: {

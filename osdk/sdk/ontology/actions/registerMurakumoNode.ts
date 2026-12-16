@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerMurakumoNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellCapacity: {
-      displayName: 'CellCapacity';
+    active: {
+      displayName: 'Active';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    assignedCells: {
+      displayName: 'AssignedCells';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     cellId: {
       displayName: 'CellId';
@@ -29,14 +41,8 @@ export namespace registerMurakumoNode {
       nullable: false;
       type: 'timestamp';
     };
-    currentCellCount: {
-      displayName: 'CurrentCellCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    didContext: {
-      displayName: 'DidContext';
+    didIdentifier: {
+      displayName: 'DidIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,28 +65,34 @@ export namespace registerMurakumoNode {
       nullable: false;
       type: 'string';
     };
-    isOperational: {
-      displayName: 'IsOperational';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastHeartbeatAt: {
-      displayName: 'LastHeartbeatAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     nodeId: {
       displayName: 'NodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    nodeLabel: {
-      displayName: 'NodeLabel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    storageProfile: {
+      displayName: 'StorageProfile';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -98,18 +110,20 @@ export namespace registerMurakumoNode {
   };
 
   /**
-   * Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.
+   * Registers a new node in the Murakumo mesh with its DID identifier and storage profile.
    */
   export interface Params {
-    readonly cellCapacity: ActionParam.PrimitiveType<'integer'>;
+    readonly active: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly assignedCells?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly cellId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currentCellCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly didContext: ActionParam.PrimitiveType<'string'>;
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,13 +131,15 @@ export namespace registerMurakumoNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastHeartbeatAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly nodeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly nodeLabel: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storageProfile?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +149,7 @@ export namespace registerMurakumoNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.
+     * Registers a new node in the Murakumo mesh with its DID identifier and storage profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerMurakumoNode.Params,
@@ -148,31 +164,33 @@ export namespace registerMurakumoNode {
 }
 
 /**
- * Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.
+ * Registers a new node in the Murakumo mesh with its DID identifier and storage profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} cellCapacity
+ * @param {ActionParam.PrimitiveType<"boolean">} active
+ * @param {ActionParam.PrimitiveType<"integer">} [assignedCells]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} [cellId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [currentCellCount]
- * @param {ActionParam.PrimitiveType<"string">} didContext
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeatAt]
  * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} nodeLabel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [storageProfile]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerMurakumoNode extends ActionDefinition<registerMurakumoNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerMurakumoNode';
-    description: 'Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.';
+    description: 'Registers a new node in the Murakumo mesh with its DID identifier and storage profile.';
     displayName: 'Register Murakumo Node';
     modifiedEntities: {
       MurakumoNode: {

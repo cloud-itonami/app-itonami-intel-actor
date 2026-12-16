@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CellInvocation } from './CellInvocation.js';
-import type { MurakumoCell } from './MurakumoCell.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +17,46 @@ import type {
 
 export namespace PutRecordEffect {
   export type PropertyKeys =
-    | 'collectionName'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'effectDigest'
     | 'effectId'
     | 'egressPermitted'
+    | 'emitted'
     | 'emittedAt'
     | 'executionMode'
     | 'governanceStatus'
     | 'invocationId'
-    | 'isEmitted'
-    | 'recordPayload'
-    | 'refusalReason'
+    | 'ontologyVerificationState'
+    | 'recordKey'
+    | 'repositoryAnchorId'
+    | 'targetCollection'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectionEffects: MurakumoCell.ObjectSet;
-    readonly originatingInvocation: $SingleLinkAccessor<CellInvocation>;
+    readonly invocation: $SingleLinkAccessor<CellInvocation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectDigest'
+     */
+    readonly effectDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +69,12 @@ export namespace PutRecordEffect {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Emitted'
+     */
+    readonly emitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +102,27 @@ export namespace PutRecordEffect {
     /**
      *   property status: active
      *
-     *   display name: 'IsEmitted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEmitted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordPayload'
+     *   display name: 'RecordKey'
      */
-    readonly recordPayload: $PropType['string'] | undefined;
+    readonly recordKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RefusalReason'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly refusalReason: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetCollection'
+     */
+    readonly targetCollection: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +165,8 @@ export interface PutRecordEffect extends $ObjectTypeDefinition {
     strictProps: PutRecordEffect.StrictProps;
     requiredProps: 'effectId';
     apiName: 'PutRecordEffect';
-    description: 'A single :mst/put-record effect emitted by the planner for a declared collection, stamped with cell and invocation context.';
-    displayName: 'Put-Record Effect';
+    description: 'A planned :mst/put-record effect that would be emitted if a cell invocation passes all attestation gates.';
+    displayName: 'Put Record Effect';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,14 +174,13 @@ export interface PutRecordEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectionEffects: $ObjectMetadata.Link<MurakumoCell, true>;
-      originatingInvocation: $ObjectMetadata.Link<CellInvocation, false>;
+      invocation: $ObjectMetadata.Link<CellInvocation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'effectId';
@@ -171,15 +189,21 @@ export interface PutRecordEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionName'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectDigest'
+       */
+      effectDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +216,12 @@ export interface PutRecordEffect extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Emitted'
+       */
+      emitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +249,27 @@ export interface PutRecordEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEmitted'
+       *   display name: 'OntologyVerificationState'
        */
-      isEmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordPayload'
+       *   display name: 'RecordKey'
        */
-      recordPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      recordKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RefusalReason'
+       *   display name: 'RepositoryAnchorId'
        */
-      refusalReason: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetCollection'
+       */
+      targetCollection: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

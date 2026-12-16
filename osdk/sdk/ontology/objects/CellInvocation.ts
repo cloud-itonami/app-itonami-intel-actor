@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MurakumoCell } from './MurakumoCell.js';
+import type { AttestationGate } from './AttestationGate.js';
 import type { PutRecordEffect } from './PutRecordEffect.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,43 +19,47 @@ import type {
 
 export namespace CellInvocation {
   export type PropertyKeys =
-    | 'attestationMap'
+    | 'canonicalTargetId'
+    | 'cellId'
     | 'createdAt'
-    | 'effectCount'
     | 'egressPermitted'
     | 'executionMode'
+    | 'gatesSatisfied'
     | 'governanceStatus'
     | 'invocationId'
-    | 'invokedAt'
-    | 'isDenied'
+    | 'invocationTimestamp'
     | 'missingGateCount'
+    | 'ontologyVerificationState'
+    | 'plannedEffectCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly effects: PutRecordEffect.ObjectSet;
     readonly invocations: MurakumoCell.ObjectSet;
-    readonly plannedEffects: PutRecordEffect.ObjectSet;
+    readonly requiredGates: AttestationGate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationMap'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationMap: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CellId'
+     */
+    readonly cellId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectCount'
-     */
-    readonly effectCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -70,6 +75,12 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
+     *   display name: 'GatesSatisfied'
+     */
+    readonly gatesSatisfied: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -82,21 +93,33 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
-     *   display name: 'InvokedAt'
+     *   display name: 'InvocationTimestamp'
      */
-    readonly invokedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsDenied'
-     */
-    readonly isDenied: $PropType['boolean'] | undefined;
+    readonly invocationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MissingGateCount'
      */
     readonly missingGateCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlannedEffectCount'
+     */
+    readonly plannedEffectCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface CellInvocation extends $ObjectTypeDefinition {
     strictProps: CellInvocation.StrictProps;
     requiredProps: 'invocationId';
     apiName: 'CellInvocation';
-    description: 'A single invocation of a Murakumo cell, carrying the attestation map and triggering gate evaluation and effect planning.';
+    description: 'A request to execute a specific Murakumo cell, evaluated against attestation gates before any effects are emitted.';
     displayName: 'Cell Invocation';
     icon: {
       type: 'blueprint';
@@ -148,14 +171,15 @@ export interface CellInvocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      effects: $ObjectMetadata.Link<PutRecordEffect, true>;
       invocations: $ObjectMetadata.Link<MurakumoCell, true>;
-      plannedEffects: $ObjectMetadata.Link<PutRecordEffect, true>;
+      requiredGates: $ObjectMetadata.Link<AttestationGate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'invocationId';
@@ -164,21 +188,21 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationMap'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationMap: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CellId'
+       */
+      cellId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectCount'
-       */
-      effectCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,6 +218,12 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GatesSatisfied'
+       */
+      gatesSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,21 +236,33 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvokedAt'
+       *   display name: 'InvocationTimestamp'
        */
-      invokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsDenied'
-       */
-      isDenied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invocationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MissingGateCount'
        */
       missingGateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlannedEffectCount'
+       */
+      plannedEffectCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

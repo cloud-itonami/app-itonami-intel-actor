@@ -10,7 +10,15 @@ export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { AttestationGate, CellInvocation, MurakumoCell, MurakumoNode, PutRecordEffect } from './ontology/objects.js';
+export {
+  AttestationGate,
+  CellInvocation,
+  RepositoryAnchor,
+  MurakumoCell,
+  MurakumoNode,
+  SekaiShushuDomain,
+  PutRecordEffect,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';
