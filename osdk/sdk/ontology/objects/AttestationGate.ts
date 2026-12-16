@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CellInvocation } from './CellInvocation.js';
 import type { MurakumoCell } from './MurakumoCell.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,31 +18,42 @@ import type {
 
 export namespace AttestationGate {
   export type PropertyKeys =
-    | 'cellId'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'gateDescription'
+    | 'expiresAt'
     | 'gateId'
-    | 'gateKey'
+    | 'gateName'
     | 'governanceStatus'
-    | 'isSatisfied'
-    | 'satisfactionSource'
-    | 'satisfiedAt'
+    | 'invocationId'
+    | 'isRevoked'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiredForCells'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requiredByCells: $SingleLinkAccessor<MurakumoCell>;
+    readonly invocation: $SingleLinkAccessor<CellInvocation>;
+    readonly requiredByCells: MurakumoCell.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'AttestationDigest'
      */
-    readonly cellId: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +75,9 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateDescription'
+     *   display name: 'ExpiresAt'
      */
-    readonly gateDescription: $PropType['string'] | undefined;
+    readonly expiresAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +87,9 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateKey'
+     *   display name: 'GateName'
      */
-    readonly gateKey: $PropType['string'] | undefined;
+    readonly gateName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +99,39 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsSatisfied'
+     *   display name: 'InvocationId'
      */
-    readonly isSatisfied: $PropType['boolean'] | undefined;
+    readonly invocationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SatisfactionSource'
+     *   display name: 'IsRevoked'
      */
-    readonly satisfactionSource: $PropType['string'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SatisfiedAt'
+     *   display name: 'IssuedAt'
      */
-    readonly satisfiedAt: $PropType['timestamp'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredForCells'
+     */
+    readonly requiredForCells: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +174,7 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     strictProps: AttestationGate.StrictProps;
     requiredProps: 'gateId';
     apiName: 'AttestationGate';
-    description: 'A required attestation gate that must be satisfied before any put-record effect is emitted by a cell.';
+    description: 'A required attestation that must be present before a cell invocation can emit effects.';
     displayName: 'Attestation Gate';
     icon: {
       type: 'blueprint';
@@ -153,13 +183,14 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiredByCells: $ObjectMetadata.Link<MurakumoCell, false>;
+      invocation: $ObjectMetadata.Link<CellInvocation, false>;
+      requiredByCells: $ObjectMetadata.Link<MurakumoCell, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'gateId';
@@ -168,9 +199,15 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'AttestationDigest'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +229,9 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateDescription'
+       *   display name: 'ExpiresAt'
        */
-      gateDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +241,9 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateKey'
+       *   display name: 'GateName'
        */
-      gateKey: $PropertyDef<'string', 'nullable', 'single'>;
+      gateName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +253,39 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSatisfied'
+       *   display name: 'InvocationId'
        */
-      isSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invocationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SatisfactionSource'
+       *   display name: 'IsRevoked'
        */
-      satisfactionSource: $PropertyDef<'string', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SatisfiedAt'
+       *   display name: 'IssuedAt'
        */
-      satisfiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredForCells'
+       */
+      requiredForCells: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

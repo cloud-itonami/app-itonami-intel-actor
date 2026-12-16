@@ -17,32 +17,46 @@ import type {
 
 export namespace MurakumoNode {
   export type PropertyKeys =
-    | 'cellCapacity'
+    | 'active'
+    | 'assignedCells'
+    | 'canonicalTargetId'
     | 'cellId'
     | 'createdAt'
-    | 'currentCellCount'
-    | 'didContext'
+    | 'didIdentifier'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastHeartbeatAt'
     | 'nodeId'
-    | 'nodeLabel'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'storageProfile'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostingNode: $SingleLinkAccessor<MurakumoCell>;
+    readonly node: $SingleLinkAccessor<MurakumoCell>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellCapacity'
+     *   display name: 'Active'
      */
-    readonly cellCapacity: $PropType['integer'] | undefined;
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssignedCells'
+     */
+    readonly assignedCells: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,15 +72,9 @@ export namespace MurakumoNode {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentCellCount'
+     *   display name: 'DidIdentifier'
      */
-    readonly currentCellCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DidContext'
-     */
-    readonly didContext: $PropType['string'] | undefined;
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,27 +96,33 @@ export namespace MurakumoNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
-     */
-    readonly isOperational: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastHeartbeatAt'
-     */
-    readonly lastHeartbeatAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'NodeId'
      */
     readonly nodeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'NodeLabel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeLabel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageProfile'
+     */
+    readonly storageProfile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -151,7 +165,7 @@ export interface MurakumoNode extends $ObjectTypeDefinition {
     strictProps: MurakumoNode.StrictProps;
     requiredProps: 'nodeId';
     apiName: 'MurakumoNode';
-    description: "A node in the Murakumo mesh that hosts and executes cells, identified by the actor's DID context.";
+    description: 'A registered node in the Murakumo mesh that hosts or routes cell invocations.';
     displayName: 'Murakumo Node';
     icon: {
       type: 'blueprint';
@@ -160,13 +174,13 @@ export interface MurakumoNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingNode: $ObjectMetadata.Link<MurakumoCell, false>;
+      node: $ObjectMetadata.Link<MurakumoCell, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'nodeId';
@@ -175,9 +189,21 @@ export interface MurakumoNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellCapacity'
+       *   display name: 'Active'
        */
-      cellCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssignedCells'
+       */
+      assignedCells: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,15 +219,9 @@ export interface MurakumoNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentCellCount'
+       *   display name: 'DidIdentifier'
        */
-      currentCellCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DidContext'
-       */
-      didContext: $PropertyDef<'string', 'nullable', 'single'>;
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,27 +243,33 @@ export interface MurakumoNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
-       */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastHeartbeatAt'
-       */
-      lastHeartbeatAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'NodeId'
        */
       nodeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeLabel'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageProfile'
+       */
+      storageProfile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,7 +2,7 @@
   "actionTypes": {
     "deny-invocation": {
       "apiName": "deny-invocation",
-      "description": "Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.",
+      "description": "Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.",
       "displayName": "Deny Invocation",
       "operations": [
         {
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "attestationMap": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationMap",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cellId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CellId",
           "required": true,
           "typeClasses": []
         },
@@ -27,15 +36,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "effectCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EffectCount",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -73,6 +73,15 @@
               }
             }
           }
+        },
+        "gatesSatisfied": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "GatesSatisfied",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -118,22 +127,13 @@
           "required": true,
           "typeClasses": []
         },
-        "invokedAt": {
+        "invocationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "InvokedAt",
+          "displayName": "InvocationTimestamp",
           "required": true,
-          "typeClasses": []
-        },
-        "isDenied": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsDenied",
-          "required": false,
           "typeClasses": []
         },
         "missingGateCount": {
@@ -142,7 +142,34 @@
           },
           "description": "",
           "displayName": "MissingGateCount",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "plannedEffectCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PlannedEffectCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "emit-planned-effects": {
       "apiName": "emit-planned-effects",
-      "description": "Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.",
+      "description": "Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.",
       "displayName": "Emit Planned Effects",
       "operations": [
         {
@@ -178,13 +205,13 @@
         }
       ],
       "parameters": {
-        "collectionName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CollectionName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -194,6 +221,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "effectDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EffectDigest",
+          "required": false,
           "typeClasses": []
         },
         "effectId": {
@@ -212,6 +248,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "emitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Emitted",
+          "required": false,
           "typeClasses": []
         },
         "emittedAt": {
@@ -291,34 +336,43 @@
           },
           "description": "",
           "displayName": "InvocationId",
-          "required": false,
-          "typeClasses": []
-        },
-        "isEmitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEmitted",
           "required": true,
           "typeClasses": []
         },
-        "recordPayload": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecordPayload",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "refusalReason": {
+        "recordKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RefusalReason",
+          "displayName": "RecordKey",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "targetCollection": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetCollection",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -345,15 +399,24 @@
     },
     "evaluate-cell-gates": {
       "apiName": "evaluate-cell-gates",
-      "description": "Re-evaluates all required attestation gates for a cell against the current attestation map, updating isSatisfied and satisfiedAt on linked gates.",
+      "description": "Evaluates all required attestation gates for a cell invocation and updates the gatesSatisfied and missingGateCount fields.",
       "displayName": "Evaluate Cell Gates",
       "operations": [
         {
-          "objectTypeApiName": "MurakumoCell",
+          "objectTypeApiName": "CellInvocation",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "cellId": {
           "dataType": {
             "type": "string"
@@ -363,15 +426,6 @@
           "required": true,
           "typeClasses": []
         },
-        "collectionCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "CollectionCount",
-          "required": false,
-          "typeClasses": []
-        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -379,15 +433,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "effectId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectId",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -425,6 +470,15 @@
               }
             }
           }
+        },
+        "gatesSatisfied": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "GatesSatisfied",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -467,51 +521,51 @@
           },
           "description": "",
           "displayName": "InvocationId",
-          "required": false,
-          "typeClasses": []
-        },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "legacyCellRef": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LegacyCellRef",
           "required": true,
           "typeClasses": []
         },
-        "murakumoNode": {
+        "invocationTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "MurakumoNode",
+          "displayName": "InvocationTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "phase": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Phase",
-          "required": true,
-          "typeClasses": []
-        },
-        "requiredGateCount": {
+        "missingGateCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RequiredGateCount",
+          "displayName": "MissingGateCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "plannedEffectCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PlannedEffectCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -539,8 +593,8 @@
     },
     "reassign-cell-node": {
       "apiName": "reassign-cell-node",
-      "description": "Reassigns a cell from one Murakumo node to another, updating the murakumoNode property and node-to-cell link relationships.",
-      "displayName": "Reassign Cell to Node",
+      "description": "Reassigns a cell from one Murakumo node to another, updating the murakumoNodeId foreign key.",
+      "displayName": "Reassign Cell Node",
       "operations": [
         {
           "objectTypeApiName": "MurakumoCell",
@@ -548,6 +602,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "cellId": {
           "dataType": {
             "type": "string"
@@ -557,12 +620,12 @@
           "required": true,
           "typeClasses": []
         },
-        "collectionCount": {
+        "collections": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CollectionCount",
+          "displayName": "Collections",
           "required": false,
           "typeClasses": []
         },
@@ -573,15 +636,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "effectId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectId",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -619,6 +673,15 @@
               }
             }
           }
+        },
+        "gateId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GateId",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -664,31 +727,40 @@
           "required": false,
           "typeClasses": []
         },
-        "isActive": {
+        "lastEvaluatedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "LastEvaluatedAt",
           "required": false,
           "typeClasses": []
         },
-        "legacyCellRef": {
+        "legacyCell": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LegacyCellRef",
+          "displayName": "LegacyCell",
           "required": true,
           "typeClasses": []
         },
-        "murakumoNode": {
+        "murakumoNodeId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MurakumoNode",
-          "required": true,
+          "displayName": "MurakumoNodeId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "phase": {
@@ -700,13 +772,22 @@
           "required": true,
           "typeClasses": []
         },
-        "requiredGateCount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequiredGateCount",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "requiredGates": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequiredGates",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -733,7 +814,7 @@
     },
     "register-murakumo-node": {
       "apiName": "register-murakumo-node",
-      "description": "Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.",
+      "description": "Registers a new node in the Murakumo mesh with its DID identifier and storage profile.",
       "displayName": "Register Murakumo Node",
       "operations": [
         {
@@ -742,13 +823,31 @@
         }
       ],
       "parameters": {
-        "cellCapacity": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": true,
+          "typeClasses": []
+        },
+        "assignedCells": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CellCapacity",
-          "required": true,
+          "displayName": "AssignedCells",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "cellId": {
@@ -769,21 +868,12 @@
           "required": true,
           "typeClasses": []
         },
-        "currentCellCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "CurrentCellCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "didContext": {
+        "didIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DidContext",
+          "displayName": "DidIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -858,24 +948,6 @@
             }
           }
         },
-        "isOperational": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsOperational",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastHeartbeatAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastHeartbeatAt",
-          "required": false,
-          "typeClasses": []
-        },
         "nodeId": {
           "dataType": {
             "type": "string"
@@ -885,13 +957,40 @@
           "required": true,
           "typeClasses": []
         },
-        "nodeLabel": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeLabel",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storageProfile": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StorageProfile",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -919,117 +1018,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-intel-actor under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AttestationGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1038,11 +1129,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "requiredByCells",
+          "apiName": "invocation",
           "cardinality": "ONE",
+          "displayName": "invocation",
+          "foreignKeyPropertyApiName": "invocationId",
+          "linkTypeRid": "ri.CellInvocation.invocation-requires-gate.AttestationGate",
+          "objectTypeApiName": "CellInvocation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "requiredByCells",
+          "cardinality": "MANY",
           "displayName": "requiredByCells",
-          "foreignKeyPropertyApiName": "cellId",
-          "linkTypeRid": "ri.MurakumoCell.cell-requires-gate.AttestationGate",
+          "linkTypeRid": "ri.AttestationGate.gate-required-by-cell.MurakumoCell",
           "objectTypeApiName": "MurakumoCell",
           "status": "ACTIVE"
         }
@@ -1051,7 +1150,7 @@
         "aliases": [],
         "apiName": "AttestationGate",
         "datasources": [],
-        "description": "A required attestation gate that must be satisfied before any put-record effect is emitted by a cell.",
+        "description": "A required attestation that must be present before a cell invocation can emit effects.",
         "displayName": "Attestation Gate",
         "icon": {
           "color": "#2D72D2",
@@ -1061,12 +1160,24 @@
         "pluralDisplayName": "",
         "primaryKey": "gateId",
         "properties": {
-          "cellId": {
+          "attestationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CellId",
-            "rid": "ri.AttestationGate.cellId",
+            "displayName": "AttestationDigest",
+            "rid": "ri.AttestationGate.attestationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AttestationGate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1109,12 +1220,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateDescription": {
+          "expiresAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "GateDescription",
-            "rid": "ri.AttestationGate.gateDescription",
+            "displayName": "ExpiresAt",
+            "rid": "ri.AttestationGate.expiresAt",
             "status": {
               "type": "active"
             },
@@ -1133,12 +1244,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateKey": {
+          "gateName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateKey",
-            "rid": "ri.AttestationGate.gateKey",
+            "displayName": "GateName",
+            "rid": "ri.AttestationGate.gateName",
             "status": {
               "type": "active"
             },
@@ -1157,36 +1268,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSatisfied": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsSatisfied",
-            "rid": "ri.AttestationGate.isSatisfied",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "satisfactionSource": {
+          "invocationId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SatisfactionSource",
-            "rid": "ri.AttestationGate.satisfactionSource",
+            "displayName": "InvocationId",
+            "rid": "ri.AttestationGate.invocationId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "satisfiedAt": {
+          "isRevoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRevoked",
+            "rid": "ri.AttestationGate.isRevoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SatisfiedAt",
-            "rid": "ri.AttestationGate.satisfiedAt",
+            "displayName": "IssuedAt",
+            "rid": "ri.AttestationGate.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AttestationGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AttestationGate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiredForCells": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequiredForCells",
+            "rid": "ri.AttestationGate.requiredForCells",
             "status": {
               "type": "active"
             },
@@ -1227,7 +1374,7 @@
     "CellInvocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1244,9 +1391,17 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "plannedEffects",
+          "apiName": "requiredGates",
           "cardinality": "MANY",
-          "displayName": "plannedEffects",
+          "displayName": "requiredGates",
+          "linkTypeRid": "ri.CellInvocation.invocation-requires-gate.AttestationGate",
+          "objectTypeApiName": "AttestationGate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "effects",
+          "cardinality": "MANY",
+          "displayName": "effects",
           "linkTypeRid": "ri.CellInvocation.invocation-produces-effect.PutRecordEffect",
           "objectTypeApiName": "PutRecordEffect",
           "status": "ACTIVE"
@@ -1256,7 +1411,7 @@
         "aliases": [],
         "apiName": "CellInvocation",
         "datasources": [],
-        "description": "A single invocation of a Murakumo cell, carrying the attestation map and triggering gate evaluation and effect planning.",
+        "description": "A request to execute a specific Murakumo cell, evaluated against attestation gates before any effects are emitted.",
         "displayName": "Cell Invocation",
         "icon": {
           "color": "#2D72D2",
@@ -1266,12 +1421,24 @@
         "pluralDisplayName": "",
         "primaryKey": "invocationId",
         "properties": {
-          "attestationMap": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationMap",
-            "rid": "ri.CellInvocation.attestationMap",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CellInvocation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cellId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CellId",
+            "rid": "ri.CellInvocation.cellId",
             "status": {
               "type": "active"
             },
@@ -1284,18 +1451,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CellInvocation.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EffectCount",
-            "rid": "ri.CellInvocation.effectCount",
             "status": {
               "type": "active"
             },
@@ -1326,6 +1481,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "gatesSatisfied": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "GatesSatisfied",
+            "rid": "ri.CellInvocation.gatesSatisfied",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1350,24 +1517,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "invokedAt": {
+          "invocationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "InvokedAt",
-            "rid": "ri.CellInvocation.invokedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isDenied": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsDenied",
-            "rid": "ri.CellInvocation.isDenied",
+            "displayName": "InvocationTimestamp",
+            "rid": "ri.CellInvocation.invocationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1380,6 +1535,42 @@
             },
             "displayName": "MissingGateCount",
             "rid": "ri.CellInvocation.missingGateCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CellInvocation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "plannedEffectCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PlannedEffectCount",
+            "rid": "ri.CellInvocation.plannedEffectCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CellInvocation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1420,7 +1611,7 @@
     "MurakumoCell": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1429,37 +1620,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedCells",
+          "apiName": "cells",
           "cardinality": "MANY",
-          "displayName": "hostedCells",
-          "linkTypeRid": "ri.MurakumoCell.cell-assigned-to-node.MurakumoNode",
+          "displayName": "cells",
+          "linkTypeRid": "ri.MurakumoCell.cell-belongs-to-node.MurakumoNode",
           "objectTypeApiName": "MurakumoNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "requiredGates",
-          "cardinality": "MANY",
-          "displayName": "requiredGates",
-          "linkTypeRid": "ri.MurakumoCell.cell-requires-gate.AttestationGate",
-          "objectTypeApiName": "AttestationGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "targetCell",
+          "apiName": "cell",
           "cardinality": "ONE",
-          "displayName": "targetCell",
+          "displayName": "cell",
           "foreignKeyPropertyApiName": "invocationId",
           "linkTypeRid": "ri.CellInvocation.invocation-targets-cell.MurakumoCell",
           "objectTypeApiName": "CellInvocation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "declaringCell",
+          "apiName": "gate",
           "cardinality": "ONE",
-          "displayName": "declaringCell",
-          "foreignKeyPropertyApiName": "effectId",
-          "linkTypeRid": "ri.PutRecordEffect.effect-targets-collection.MurakumoCell",
-          "objectTypeApiName": "PutRecordEffect",
+          "displayName": "gate",
+          "foreignKeyPropertyApiName": "gateId",
+          "linkTypeRid": "ri.AttestationGate.gate-required-by-cell.MurakumoCell",
+          "objectTypeApiName": "AttestationGate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.murakumo-intel-actor-to-repository-anchor.MurakumoCell",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.murakumo-intel-actor-to-canonical-parent.MurakumoCell",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1467,7 +1668,7 @@
         "aliases": [],
         "apiName": "MurakumoCell",
         "datasources": [],
-        "description": "A single cell in the Murakumo node mesh that declares legacy-cell identity, phase, node assignment, collections, and required attestation gates.",
+        "description": "A single cell in the Murakumo planner that declares its legacy-cell identity, phase, required collections, and attestation gates.",
         "displayName": "Murakumo Cell",
         "icon": {
           "color": "#2D72D2",
@@ -1477,6 +1678,18 @@
         "pluralDisplayName": "",
         "primaryKey": "cellId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoCell.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "cellId": {
             "dataType": {
               "type": "string"
@@ -1489,12 +1702,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "collectionCount": {
+          "collections": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CollectionCount",
-            "rid": "ri.MurakumoCell.collectionCount",
+            "displayName": "Collections",
+            "rid": "ri.MurakumoCell.collections",
             "status": {
               "type": "active"
             },
@@ -1507,18 +1720,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.MurakumoCell.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EffectId",
-            "rid": "ri.MurakumoCell.effectId",
             "status": {
               "type": "active"
             },
@@ -1549,6 +1750,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "gateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GateId",
+            "rid": "ri.MurakumoCell.gateId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1573,36 +1786,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "lastEvaluatedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsActive",
-            "rid": "ri.MurakumoCell.isActive",
+            "displayName": "LastEvaluatedAt",
+            "rid": "ri.MurakumoCell.lastEvaluatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "legacyCellRef": {
+          "legacyCell": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LegacyCellRef",
-            "rid": "ri.MurakumoCell.legacyCellRef",
+            "displayName": "LegacyCell",
+            "rid": "ri.MurakumoCell.legacyCell",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "murakumoNode": {
+          "murakumoNodeId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MurakumoNode",
-            "rid": "ri.MurakumoCell.murakumoNode",
+            "displayName": "MurakumoNodeId",
+            "rid": "ri.MurakumoCell.murakumoNodeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoCell.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1621,12 +1846,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiredGateCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RequiredGateCount",
-            "rid": "ri.MurakumoCell.requiredGateCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoCell.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiredGates": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequiredGates",
+            "rid": "ri.MurakumoCell.requiredGates",
             "status": {
               "type": "active"
             },
@@ -1667,7 +1904,7 @@
     "MurakumoNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1676,11 +1913,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostingNode",
+          "apiName": "node",
           "cardinality": "ONE",
-          "displayName": "hostingNode",
+          "displayName": "node",
           "foreignKeyPropertyApiName": "cellId",
-          "linkTypeRid": "ri.MurakumoCell.cell-assigned-to-node.MurakumoNode",
+          "linkTypeRid": "ri.MurakumoCell.cell-belongs-to-node.MurakumoNode",
           "objectTypeApiName": "MurakumoCell",
           "status": "ACTIVE"
         }
@@ -1689,7 +1926,7 @@
         "aliases": [],
         "apiName": "MurakumoNode",
         "datasources": [],
-        "description": "A node in the Murakumo mesh that hosts and executes cells, identified by the actor's DID context.",
+        "description": "A registered node in the Murakumo mesh that hosts or routes cell invocations.",
         "displayName": "Murakumo Node",
         "icon": {
           "color": "#2D72D2",
@@ -1699,12 +1936,36 @@
         "pluralDisplayName": "",
         "primaryKey": "nodeId",
         "properties": {
-          "cellCapacity": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.MurakumoNode.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "assignedCells": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CellCapacity",
-            "rid": "ri.MurakumoNode.cellCapacity",
+            "displayName": "AssignedCells",
+            "rid": "ri.MurakumoNode.assignedCells",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1735,24 +1996,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentCellCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "CurrentCellCount",
-            "rid": "ri.MurakumoNode.currentCellCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "didContext": {
+          "didIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DidContext",
-            "rid": "ri.MurakumoNode.didContext",
+            "displayName": "DidIdentifier",
+            "rid": "ri.MurakumoNode.didIdentifier",
             "status": {
               "type": "active"
             },
@@ -1795,30 +2044,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOperational": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsOperational",
-            "rid": "ri.MurakumoNode.isOperational",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastHeartbeatAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastHeartbeatAt",
-            "rid": "ri.MurakumoNode.lastHeartbeatAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "nodeId": {
             "dataType": {
               "type": "string"
@@ -1831,12 +2056,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeLabel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeLabel",
-            "rid": "ri.MurakumoNode.nodeLabel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.MurakumoNode.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoNode.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storageProfile": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StorageProfile",
+            "rid": "ri.MurakumoNode.storageProfile",
             "status": {
               "type": "active"
             },
@@ -1877,7 +2138,7 @@
     "PutRecordEffect": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1886,20 +2147,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "originatingInvocation",
+          "apiName": "invocation",
           "cardinality": "ONE",
-          "displayName": "originatingInvocation",
+          "displayName": "invocation",
           "foreignKeyPropertyApiName": "invocationId",
           "linkTypeRid": "ri.CellInvocation.invocation-produces-effect.PutRecordEffect",
           "objectTypeApiName": "CellInvocation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "collectionEffects",
-          "cardinality": "MANY",
-          "displayName": "collectionEffects",
-          "linkTypeRid": "ri.PutRecordEffect.effect-targets-collection.MurakumoCell",
-          "objectTypeApiName": "MurakumoCell",
           "status": "ACTIVE"
         }
       ],
@@ -1907,8 +2160,8 @@
         "aliases": [],
         "apiName": "PutRecordEffect",
         "datasources": [],
-        "description": "A single :mst/put-record effect emitted by the planner for a declared collection, stamped with cell and invocation context.",
-        "displayName": "Put-Record Effect",
+        "description": "A planned :mst/put-record effect that would be emitted if a cell invocation passes all attestation gates.",
+        "displayName": "Put Record Effect",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1917,12 +2170,12 @@
         "pluralDisplayName": "",
         "primaryKey": "effectId",
         "properties": {
-          "collectionName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CollectionName",
-            "rid": "ri.PutRecordEffect.collectionName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PutRecordEffect.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1935,6 +2188,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PutRecordEffect.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "effectDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EffectDigest",
+            "rid": "ri.PutRecordEffect.effectDigest",
             "status": {
               "type": "active"
             },
@@ -1959,6 +2224,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.PutRecordEffect.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "emitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Emitted",
+            "rid": "ri.PutRecordEffect.emitted",
             "status": {
               "type": "active"
             },
@@ -2013,36 +2290,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEmitted": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsEmitted",
-            "rid": "ri.PutRecordEffect.isEmitted",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PutRecordEffect.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordPayload": {
+          "recordKey": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecordPayload",
-            "rid": "ri.PutRecordEffect.recordPayload",
+            "displayName": "RecordKey",
+            "rid": "ri.PutRecordEffect.recordKey",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "refusalReason": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RefusalReason",
-            "rid": "ri.PutRecordEffect.refusalReason",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PutRecordEffect.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetCollection": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetCollection",
+            "rid": "ri.PutRecordEffect.targetCollection",
             "status": {
               "type": "active"
             },
@@ -2079,54 +2368,176 @@
         "titleProperty": "effectId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "murakumoIntelActorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "murakumoIntelActorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.murakumo-intel-actor-to-repository-anchor.MurakumoCell",
+          "objectTypeApiName": "MurakumoCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "murakumoIntelActorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "murakumoIntelActorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.murakumo-intel-actor-to-canonical-parent.MurakumoCell",
+          "objectTypeApiName": "MurakumoCell",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiIntelActor",
-    "description": "Deny-by-default planner ontology for the Intel actor boundary, modeling cell invocations, attestation gates, and put-record effects across the Murakumo node mesh.",
-    "displayName": "Intel Actor Murakumo Ontology",
+    "description": "A deny-by-default planner ontology that models cell invocations, attestation gates, Murakumo nodes, and put-record effects for the Intel actor boundary.",
+    "displayName": "Murakumo Intel Actor Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-intel-actor-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

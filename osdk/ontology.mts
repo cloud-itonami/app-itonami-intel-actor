@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-intel-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,98 +128,27 @@ export const objMurakumoCell = defineObject({
   apiName: "MurakumoCell",
   displayName: "Murakumo Cell",
   pluralDisplayName: "Murakumo Cells",
-  description: "A single cell in the Murakumo node mesh that declares legacy-cell identity, phase, node assignment, collections, and required attestation gates.",
+  description: "A single cell in the Murakumo planner that declares its legacy-cell identity, phase, required collections, and attestation gates.",
   primaryKeyPropertyApiName: "cellId",
   titlePropertyApiName: "cellId",
   implementsInterfaces: interfaceMapping,
   properties: {
     cellId: str(),
-    legacyCellRef: str(),
+    legacyCell: str(),
     phase: str(),
-    murakumoNode: str(),
-    collectionCount: int(),
-    requiredGateCount: int(),
-    isActive: bool(),
+    requiredGates: str(),
+    collections: str(),
+    murakumoNodeId: str(),
+    lastEvaluatedAt: ts(),
     invocationId: str(),
-    effectId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAttestationGate = defineObject({
-  apiName: "AttestationGate",
-  displayName: "Attestation Gate",
-  pluralDisplayName: "Attestation Gates",
-  description: "A required attestation gate that must be satisfied before any put-record effect is emitted by a cell.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
     gateId: str(),
-    gateKey: str(),
-    gateDescription: str(),
-    isSatisfied: bool(),
-    satisfiedAt: ts(),
-    satisfactionSource: str(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPutRecordEffect = defineObject({
-  apiName: "PutRecordEffect",
-  displayName: "Put-Record Effect",
-  pluralDisplayName: "Put-Record Effects",
-  description: "A single :mst/put-record effect emitted by the planner for a declared collection, stamped with cell and invocation context.",
-  primaryKeyPropertyApiName: "effectId",
-  titlePropertyApiName: "effectId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    effectId: str(),
-    collectionName: str(),
-    recordPayload: str(),
-    isEmitted: bool(),
-    emittedAt: ts(),
-    refusalReason: str(),
-    invocationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCellInvocation = defineObject({
-  apiName: "CellInvocation",
-  displayName: "Cell Invocation",
-  pluralDisplayName: "Cell Invocations",
-  description: "A single invocation of a Murakumo cell, carrying the attestation map and triggering gate evaluation and effect planning.",
-  primaryKeyPropertyApiName: "invocationId",
-  titlePropertyApiName: "invocationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    invocationId: str(),
-    invokedAt: ts(),
-    attestationMap: str(),
-    missingGateCount: int(),
-    isDenied: bool(),
-    effectCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -185,68 +158,131 @@ export const objMurakumoNode = defineObject({
   apiName: "MurakumoNode",
   displayName: "Murakumo Node",
   pluralDisplayName: "Murakumo Nodes",
-  description: "A node in the Murakumo mesh that hosts and executes cells, identified by the actor's DID context.",
+  description: "A registered node in the Murakumo mesh that hosts or routes cell invocations.",
   primaryKeyPropertyApiName: "nodeId",
   titlePropertyApiName: "nodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
     nodeId: str(),
-    nodeLabel: str(),
-    didContext: str(),
-    cellCapacity: int(),
-    currentCellCount: int(),
-    isOperational: bool(),
-    lastHeartbeatAt: ts(),
+    didIdentifier: str(),
+    registrationTimestamp: ts(),
+    active: bool(),
+    assignedCells: int(),
+    storageProfile: str(),
     cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCellAssignedToNode = defineLink({
-  apiName: "cellAssignedToNode",
+export const objCellInvocation = defineObject({
+  apiName: "CellInvocation",
+  displayName: "Cell Invocation",
+  pluralDisplayName: "Cell Invocations",
+  description: "A request to execute a specific Murakumo cell, evaluated against attestation gates before any effects are emitted.",
+  primaryKeyPropertyApiName: "invocationId",
+  titlePropertyApiName: "invocationId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    invocationId: str(),
+    cellId: str(),
+    invocationTimestamp: ts(),
+    gatesSatisfied: bool(),
+    missingGateCount: int(),
+    plannedEffectCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAttestationGate = defineObject({
+  apiName: "AttestationGate",
+  displayName: "Attestation Gate",
+  pluralDisplayName: "Attestation Gates",
+  description: "A required attestation that must be present before a cell invocation can emit effects.",
+  primaryKeyPropertyApiName: "gateId",
+  titlePropertyApiName: "gateId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    gateId: str(),
+    gateName: str(),
+    requiredForCells: str(),
+    attestationDigest: str(),
+    issuedAt: ts(),
+    expiresAt: ts(),
+    isRevoked: bool(),
+    invocationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPutRecordEffect = defineObject({
+  apiName: "PutRecordEffect",
+  displayName: "Put Record Effect",
+  pluralDisplayName: "Put Record Effects",
+  description: "A planned :mst/put-record effect that would be emitted if a cell invocation passes all attestation gates.",
+  primaryKeyPropertyApiName: "effectId",
+  titlePropertyApiName: "effectId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    effectId: str(),
+    invocationId: str(),
+    targetCollection: str(),
+    recordKey: str(),
+    effectDigest: str(),
+    emitted: bool(),
+    emittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCellBelongsToNode = defineLink({
+  apiName: "cellBelongsToNode",
   one: {
     object: objMurakumoCell,
     metadata: {
-      apiName: "hostedCells",
-      displayName: "hostedCells",
-      pluralDisplayName: "hostedCells",
+      apiName: "cells",
+      displayName: "cells",
+      pluralDisplayName: "cells",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMurakumoNode,
     metadata: {
-      apiName: "hostingNode",
-      displayName: "hostingNode",
-      pluralDisplayName: "hostingNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "cellId",
-});
-
-export const linkCellRequiresGate = defineLink({
-  apiName: "cellRequiresGate",
-  one: {
-    object: objMurakumoCell,
-    metadata: {
-      apiName: "requiredGates",
-      displayName: "requiredGates",
-      pluralDisplayName: "requiredGates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAttestationGate,
-    metadata: {
-      apiName: "requiredByCells",
-      displayName: "requiredByCells",
-      pluralDisplayName: "requiredByCells",
+      apiName: "node",
+      displayName: "node",
+      pluralDisplayName: "node",
       visibility: "NORMAL",
     },
   },
@@ -267,9 +303,32 @@ export const linkInvocationTargetsCell = defineLink({
   toMany: {
     object: objMurakumoCell,
     metadata: {
-      apiName: "targetCell",
-      displayName: "targetCell",
-      pluralDisplayName: "targetCell",
+      apiName: "cell",
+      displayName: "cell",
+      pluralDisplayName: "cell",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "invocationId",
+});
+
+export const linkInvocationRequiresGate = defineLink({
+  apiName: "invocationRequiresGate",
+  one: {
+    object: objCellInvocation,
+    metadata: {
+      apiName: "requiredGates",
+      displayName: "requiredGates",
+      pluralDisplayName: "requiredGates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttestationGate,
+    metadata: {
+      apiName: "invocation",
+      displayName: "invocation",
+      pluralDisplayName: "invocation",
       visibility: "NORMAL",
     },
   },
@@ -281,58 +340,104 @@ export const linkInvocationProducesEffect = defineLink({
   one: {
     object: objCellInvocation,
     metadata: {
-      apiName: "plannedEffects",
-      displayName: "plannedEffects",
-      pluralDisplayName: "plannedEffects",
+      apiName: "effects",
+      displayName: "effects",
+      pluralDisplayName: "effects",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPutRecordEffect,
     metadata: {
-      apiName: "originatingInvocation",
-      displayName: "originatingInvocation",
-      pluralDisplayName: "originatingInvocation",
+      apiName: "invocation",
+      displayName: "invocation",
+      pluralDisplayName: "invocation",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "invocationId",
 });
 
-export const linkEffectTargetsCollection = defineLink({
-  apiName: "effectTargetsCollection",
+export const linkGateRequiredByCell = defineLink({
+  apiName: "gateRequiredByCell",
   one: {
-    object: objPutRecordEffect,
+    object: objAttestationGate,
     metadata: {
-      apiName: "collectionEffects",
-      displayName: "collectionEffects",
-      pluralDisplayName: "collectionEffects",
+      apiName: "requiredByCells",
+      displayName: "requiredByCells",
+      pluralDisplayName: "requiredByCells",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMurakumoCell,
     metadata: {
-      apiName: "declaringCell",
-      displayName: "declaringCell",
-      pluralDisplayName: "declaringCell",
+      apiName: "gate",
+      displayName: "gate",
+      pluralDisplayName: "gate",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "effectId",
+  manyForeignKeyProperty: "gateId",
 });
 
-export const actionEvaluateCellGates = defineCreateObjectAction({
-  objectType: objMurakumoCell,
-  apiName: "evaluate-cell-gates",
-  displayName: "Evaluate Cell Gates",
-  description: "Re-evaluates all required attestation gates for a cell against the current attestation map, updating isSatisfied and satisfiedAt on linked gates.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "murakumoIntelActorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "murakumoIntelActorGovernedRecords",
+      displayName: "murakumoIntelActorGovernedRecords",
+      pluralDisplayName: "murakumoIntelActorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMurakumoCell,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "murakumoIntelActorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "murakumoIntelActorDomainItems",
+      displayName: "murakumoIntelActorDomainItems",
+      pluralDisplayName: "murakumoIntelActorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMurakumoCell,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterMurakumoNode = defineCreateObjectAction({
+  objectType: objMurakumoNode,
+  apiName: "register-murakumo-node",
+  displayName: "Register Murakumo Node",
+  description: "Registers a new node in the Murakumo mesh with its DID identifier and storage profile.",
   status: "active",
   parameterConfiguration: {
-    cellId: reqStr(),
-    legacyCellRef: reqStr(),
-    phase: reqStr(),
-    murakumoNode: reqStr(),
+    nodeId: reqStr(),
+    didIdentifier: reqStr(),
+    registrationTimestamp: reqTs(),
+    active: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,17 +446,17 @@ export const actionEvaluateCellGates = defineCreateObjectAction({
   },
 });
 
-export const actionDenyInvocation = defineCreateObjectAction({
+export const actionEvaluateCellGates = defineCreateObjectAction({
   objectType: objCellInvocation,
-  apiName: "deny-invocation",
-  displayName: "Deny Invocation",
-  description: "Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.",
+  apiName: "evaluate-cell-gates",
+  displayName: "Evaluate Cell Gates",
+  description: "Evaluates all required attestation gates for a cell invocation and updates the gatesSatisfied and missingGateCount fields.",
   status: "active",
   parameterConfiguration: {
     invocationId: reqStr(),
-    invokedAt: reqTs(),
-    attestationMap: reqStr(),
-    missingGateCount: reqInt(),
+    cellId: reqStr(),
+    invocationTimestamp: reqTs(),
+    gatesSatisfied: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,13 +469,13 @@ export const actionEmitPlannedEffects = defineCreateObjectAction({
   objectType: objPutRecordEffect,
   apiName: "emit-planned-effects",
   displayName: "Emit Planned Effects",
-  description: "Transitions all planned put-record effects for an invocation to emitted state, stamping emittedAt, only when every required gate is satisfied.",
+  description: "Marks all planned put-record effects for an invocation as emitted, but only if all attestation gates are satisfied.",
   status: "active",
   parameterConfiguration: {
     effectId: reqStr(),
-    collectionName: reqStr(),
-    recordPayload: reqStr(),
-    isEmitted: reqBool(),
+    invocationId: reqStr(),
+    targetCollection: reqStr(),
+    recordKey: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,17 +484,17 @@ export const actionEmitPlannedEffects = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterMurakumoNode = defineCreateObjectAction({
-  objectType: objMurakumoNode,
-  apiName: "register-murakumo-node",
-  displayName: "Register Murakumo Node",
-  description: "Registers or updates a Murakumo node in the mesh, setting operational status and DID context for cell assignment.",
+export const actionDenyInvocation = defineCreateObjectAction({
+  objectType: objCellInvocation,
+  apiName: "deny-invocation",
+  displayName: "Deny Invocation",
+  description: "Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.",
   status: "active",
   parameterConfiguration: {
-    nodeId: reqStr(),
-    nodeLabel: reqStr(),
-    didContext: reqStr(),
-    cellCapacity: reqInt(),
+    invocationId: reqStr(),
+    cellId: reqStr(),
+    invocationTimestamp: reqTs(),
+    gatesSatisfied: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,14 +506,14 @@ export const actionRegisterMurakumoNode = defineCreateObjectAction({
 export const actionReassignCellNode = defineCreateObjectAction({
   objectType: objMurakumoCell,
   apiName: "reassign-cell-node",
-  displayName: "Reassign Cell to Node",
-  description: "Reassigns a cell from one Murakumo node to another, updating the murakumoNode property and node-to-cell link relationships.",
+  displayName: "Reassign Cell Node",
+  description: "Reassigns a cell from one Murakumo node to another, updating the murakumoNodeId foreign key.",
   status: "active",
   parameterConfiguration: {
     cellId: reqStr(),
-    legacyCellRef: reqStr(),
+    legacyCell: reqStr(),
     phase: reqStr(),
-    murakumoNode: reqStr(),
+    requiredGates: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace denyInvocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationMap: {
-      displayName: 'AttestationMap';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cellId: {
+      displayName: 'CellId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -22,12 +28,6 @@ export namespace denyInvocation {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    effectCount: {
-      displayName: 'EffectCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,6 +41,12 @@ export namespace denyInvocation {
       nullable: false;
       type: 'string';
     };
+    gatesSatisfied: {
+      displayName: 'GatesSatisfied';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,23 +59,35 @@ export namespace denyInvocation {
       nullable: false;
       type: 'string';
     };
-    invokedAt: {
-      displayName: 'InvokedAt';
+    invocationTimestamp: {
+      displayName: 'InvocationTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    isDenied: {
-      displayName: 'IsDenied';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     missingGateCount: {
       displayName: 'MissingGateCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    plannedEffectCount: {
+      displayName: 'PlannedEffectCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace denyInvocation {
   };
 
   /**
-   * Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.
+   * Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.
    */
   export interface Params {
-    readonly attestationMap: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cellId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly effectCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly gatesSatisfied: ActionParam.PrimitiveType<'boolean'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly invocationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly invokedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly invocationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly isDenied?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly missingGateCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly missingGateCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly plannedEffectCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace denyInvocation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.
+     * Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: denyInvocation.Params,
@@ -132,29 +156,32 @@ export namespace denyInvocation {
 }
 
 /**
- * Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.
+ * Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationMap
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cellId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [effectCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"boolean">} gatesSatisfied
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} invocationId
- * @param {ActionParam.PrimitiveType<"timestamp">} invokedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [isDenied]
- * @param {ActionParam.PrimitiveType<"integer">} missingGateCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} invocationTimestamp
+ * @param {ActionParam.PrimitiveType<"integer">} [missingGateCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [plannedEffectCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface denyInvocation extends ActionDefinition<denyInvocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'denyInvocation';
-    description: 'Marks an invocation as denied when one or more required attestation gates are missing, preventing any put-record effects from being emitted.';
+    description: 'Explicitly denies a cell invocation, preventing any effects from being emitted regardless of gate status.';
     displayName: 'Deny Invocation';
     modifiedEntities: {
       CellInvocation: {

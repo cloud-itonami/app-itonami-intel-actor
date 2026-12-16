@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MurakumoNode } from './MurakumoNode.js';
-import type { AttestationGate } from './AttestationGate.js';
 import type { CellInvocation } from './CellInvocation.js';
-import type { PutRecordEffect } from './PutRecordEffect.js';
+import type { AttestationGate } from './AttestationGate.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,30 +21,40 @@ import type {
 
 export namespace MurakumoCell {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cellId'
-    | 'collectionCount'
+    | 'collections'
     | 'createdAt'
-    | 'effectId'
     | 'egressPermitted'
     | 'executionMode'
+    | 'gateId'
     | 'governanceStatus'
     | 'invocationId'
-    | 'isActive'
-    | 'legacyCellRef'
-    | 'murakumoNode'
+    | 'lastEvaluatedAt'
+    | 'legacyCell'
+    | 'murakumoNodeId'
+    | 'ontologyVerificationState'
     | 'phase'
-    | 'requiredGateCount'
+    | 'repositoryAnchorId'
+    | 'requiredGates'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly declaringCell: $SingleLinkAccessor<PutRecordEffect>;
-    readonly hostedCells: MurakumoNode.ObjectSet;
-    readonly requiredGates: AttestationGate.ObjectSet;
-    readonly targetCell: $SingleLinkAccessor<CellInvocation>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly cell: $SingleLinkAccessor<CellInvocation>;
+    readonly cells: MurakumoNode.ObjectSet;
+    readonly gate: $SingleLinkAccessor<AttestationGate>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,21 +64,15 @@ export namespace MurakumoCell {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionCount'
+     *   display name: 'Collections'
      */
-    readonly collectionCount: $PropType['integer'] | undefined;
+    readonly collections: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectId'
-     */
-    readonly effectId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +88,12 @@ export namespace MurakumoCell {
     /**
      *   property status: active
      *
+     *   display name: 'GateId'
+     */
+    readonly gateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -95,21 +106,27 @@ export namespace MurakumoCell {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastEvaluatedAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegacyCellRef'
+     *   display name: 'LegacyCell'
      */
-    readonly legacyCellRef: $PropType['string'] | undefined;
+    readonly legacyCell: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MurakumoNode'
+     *   display name: 'MurakumoNodeId'
      */
-    readonly murakumoNode: $PropType['string'] | undefined;
+    readonly murakumoNodeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,9 +136,15 @@ export namespace MurakumoCell {
     /**
      *   property status: active
      *
-     *   display name: 'RequiredGateCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requiredGateCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredGates'
+     */
+    readonly requiredGates: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -164,7 +187,7 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
     strictProps: MurakumoCell.StrictProps;
     requiredProps: 'cellId';
     apiName: 'MurakumoCell';
-    description: 'A single cell in the Murakumo node mesh that declares legacy-cell identity, phase, node assignment, collections, and required attestation gates.';
+    description: 'A single cell in the Murakumo planner that declares its legacy-cell identity, phase, required collections, and attestation gates.';
     displayName: 'Murakumo Cell';
     icon: {
       type: 'blueprint';
@@ -173,21 +196,28 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaringCell: $ObjectMetadata.Link<PutRecordEffect, false>;
-      hostedCells: $ObjectMetadata.Link<MurakumoNode, true>;
-      requiredGates: $ObjectMetadata.Link<AttestationGate, true>;
-      targetCell: $ObjectMetadata.Link<CellInvocation, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      cell: $ObjectMetadata.Link<CellInvocation, false>;
+      cells: $ObjectMetadata.Link<MurakumoNode, true>;
+      gate: $ObjectMetadata.Link<AttestationGate, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'cellId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +227,15 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionCount'
+       *   display name: 'Collections'
        */
-      collectionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      collections: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectId'
-       */
-      effectId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,6 +251,12 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GateId'
+       */
+      gateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -239,21 +269,27 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastEvaluatedAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegacyCellRef'
+       *   display name: 'LegacyCell'
        */
-      legacyCellRef: $PropertyDef<'string', 'nullable', 'single'>;
+      legacyCell: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MurakumoNode'
+       *   display name: 'MurakumoNodeId'
        */
-      murakumoNode: $PropertyDef<'string', 'nullable', 'single'>;
+      murakumoNodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -263,9 +299,15 @@ export interface MurakumoCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequiredGateCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      requiredGateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredGates'
+       */
+      requiredGates: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
